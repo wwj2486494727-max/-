@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f2f2f7">
+<title>墓碑 One UI 9.0</title>
+<style>
+:root{
+  --bg:#f2f2f7; --bg-card:#ffffff; --bg-card2:#f7f7fa; --text:#1c1c1e;
+  --text-muted:#8e8e93; --sep:rgba(60,60,67,.18); --sep2:rgba(60,60,67,.08);
+  --accent:#3478f6; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+  --inset:16px; --radius:14px;
+}
+html[data-theme="dark"]{
+  --bg:#000000; --bg-card:#1c1c1e; --bg-card2:#2c2c2e; --text:#ffffff;
+  --text-muted:#98989f; --sep:rgba(84,84,88,.6); --sep2:rgba(84,84,88,.4);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;}
+.safe-top{height:env(safe-area-inset-top,0)}
+.app{max-width:680px; margin:0 auto; padding:8px var(--inset) 96px;}
+header{display:flex; align-items:center; gap:10px; padding:8px 4px 4px;}
+h1{font-size:28px; font-weight:800; margin:0; letter-spacing:-.3px; flex:1;}
+.icon-btn{width:38px; height:38px; border:none; border-radius:11px; background:var(--bg-card);
+  color:var(--accent); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.icon-btn:active{opacity:.6}
+.subtitle{color:var(--text-muted); font-size:13px; margin:0 4px 16px;}
+.card{background:var(--bg-card); border-radius:var(--radius); margin:0 0 18px;
+  box-shadow:0 1px 4px rgba(0,0,0,.04); overflow:hidden;}
+.card-title{padding:14px 16px 6px; font-size:13px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.4px;}
+.row{display:flex; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--sep2);}
+.row:last-child{border-bottom:none}
+.row .ico{width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  font-size:17px; color:#fff; flex:0 0 auto;}
+.row .mid{flex:1; min-width:0}
+.row .t{font-size:16px; font-weight:600;}
+.row .d{font-size:12px; color:var(--text-muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.row .count{font-size:13px; color:var(--text-muted);}
+.row .chev{color:var(--sep); font-size:18px;}
+.switch{position:relative; width:51px; height:31px; flex:0 0 auto; cursor:pointer;}
+.switch input{opacity:0; width:0; height:0;}
+.switch .track{position:absolute; inset:0; border-radius:16px; background:rgba(120,120,128,.32); transition:.2s;}
+.switch .knob{position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 2px 4px rgba(0,0,0,.2);}
+.switch input:checked + .track{background:var(--green);}
+.switch input:checked ~ .knob{transform:translateX(20px);}
+/* view switching */
+.view{display:none}
+.view.active{display:block}
+.subheader{display:flex; align-items:center; padding:6px 2px 12px; gap:10px;}
+.back{font-size:16px; padding:8px 12px; border-radius:10px; border:none; background:var(--bg-card); color:var(--accent); cursor:pointer;}
+.subheader h2{margin:0; font-size:20px; flex:1;}
+.search-bar{display:flex; gap:8px; margin-bottom:10px;}
+.search-bar input{flex:1; padding:11px 14px; border-radius:12px; border:1px solid var(--sep2); background:var(--bg-card);
+  color:var(--text); font-size:15px; outline:none;}
+.search-bar input:focus{border-color:var(--accent);}
+.search-bar button{padding:0 16px; border:none; border-radius:12px; background:var(--accent); color:#fff; font-size:15px; cursor:pointer;}
+.chip-bar{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+.chip{padding:6px 12px; border-radius:16px; border:1px solid var(--sep2); background:var(--bg-card2); color:var(--text); font-size:13px; cursor:pointer;}
+.chip.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+.add-state{font-size:12px; color:var(--text-muted); padding:2px 6px 2px;}
+.app-item{display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid var(--sep2);}
+.app-item .pkg{flex:1; font-size:14px; word-break:break-all;}
+.mini-btn{width:30px; height:30px; border-radius:8px; border:none; cursor:pointer; font-size:17px; color:#fff;}
+.mini-btn.add{background:var(--green);}
+.mini-btn.del{background:var(--red);}
+.empty{color:var(--text-muted); font-size:13px; text-align:center; padding:22px 0;}
+.toast{position:fixed; left:50%; bottom:100px; transform:translateX(-50%); background:rgba(20,20,22,.92); color:#fff;
+  padding:11px 18px; border-radius:12px; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:50; max-width:86vw;}
+.toast.show{opacity:1;}
+footer{position:fixed; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0)); background:linear-gradient(transparent, var(--bg) 40%); color:var(--text-muted); font-size:12px;}
+.dot{width:8px; height:8px; border-radius:50%; background:var(--green);}
+.dot.off{background:var(--red);}
+.fab-tab{position:fixed; right:16px; bottom:calc(24px + env(safe-area-inset-bottom,0)); display:flex; flex-direction:column; gap:10px; z-index:40;}
+.fab{width:52px; height:52px; border-radius:50%; border:none; font-size:15px; cursor:pointer; color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.18);}
+.fab.log{background:var(--orange);}
+.fab.restart{background:var(--accent);}
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; z-index:60; padding:20px;}
+.modal.show{display:block;}
+.modal .box{position:absolute; inset:10vh 12px auto; background:var(--bg-card); border-radius:16px; padding:16px; color:var(--text);}
+.modal .box h3{margin:0 0 8px; font-size:18px;}
+.log-body{height:50vh; overflow:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; line-height:1.5; white-space:pre-wrap; word-break:break-all;}
+.modal .close{position:absolute; top:10px; right:12px; font-size:20px; border:none; background:none; color:var(--text-muted); cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="safe-top"></div>
+<div class="app">
+  <header>
+    <h1>墓碑 One UI 9.0</h1>
+    <button class="icon-btn" id="theme-btn" title="切换主题">◐</button>
+    <button class="icon-btn" id="refresh-btn" title="刷新">↻</button>
+  </header>
+  <p class="subtitle">冻结后台 / 缓存应用 · 三星 One UI 9.0（Android 17）适配</p>
+
+  <!-- 主视图 -->
+  <div class="view active" id="view-home">
+    <div class="card">
+      <div class="card-title">应用名单</div>
+      <div id="home-lists"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">冻结策略</div>
+      <div class="row">
+        <div class="mid"><div class="t">后台限制</div><div class="d">同时冻结后台应用（adj≥700），关闭则只冻结缓存（adj≥900）</div></div>
+        <label class="switch"><input type="checkbox" id="tgl-bg" onchange="app.setToggle('background_restrict',this.checked)"><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="row">
+        <div class="mid"><div class="t">息屏暂停</div><div class="d">息屏时解开全部冻结（关闭则息屏仍冻结）</div></div>
+        <label class="switch"><input type="checkbox" id="tgl-pause" onchange="app.setToggle('screen_off_pause',this.checked)"><span class="track"></span><span class="knob"></span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">运行状态</div>
+      <div class="row">
+        <div class="mid"><div class="t" id="status-text">正在检查…</div><div class="d" id="status-sub">请等待读取</div></div>
+      </div>
+      <div class="row">
+        <button class="back" style="width:100%;text-align:center" onclick="app.loadLog()">查看冻结日志</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 名单编辑视图 -->
+  <div class="view" id="view-list">
+    <div class="subheader">
+      <button class="back" onclick="app.showHome()">‹ 返回</button>
+      <h2 id="list-title">白名单</h2>
+    </div>
+    <p class="subtitle" id="list-desc"></p>
+    <div class="card" id="list-items"></div>
+    <div class="card">
+      <div class="card-title">添加应用</div>
+      <div class="chip-bar">
+        <button class="chip" id="chip-user" onclick="app.setFilter('user')">第三方</button>
+        <button class="chip" id="chip-all" onclick="app.setFilter('all')">全部</button>
+      </div>
+      <div class="search-bar">
+        <input id="pkg-q" placeholder="搜索包名，如 com.tencent.mm" onkeydown="if(event.key==='Enter')app.search()">
+        <button onclick="app.search()">搜索</button>
+      </div>
+      <div id="search-result"></div>
+    </div>
+  </div>
+</div>
+
+<div class="fab-tab">
+  <button class="fab restart" onclick="app.restart()" title="重启模块">⭮</button>
+</div>
+
+<footer><span class="dot" id="foot-dot"></span><span id="foot-text">静默运行中</span></footer>
+
+<div class="modal" id="log-modal">
+  <div class="box">
+    <button class="close" onclick="app.closeLog()">✕</button>
+    <h3>冻结日志</h3>
+    <button class="chip" onclick="app.loadLog()">刷新</button>
+    <div class="log-body" id="log-body">读取中…</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MODULE='/data/adb/modules/oneui_tombstone';
+const CONF='/data/adb/oneui_tombstone.conf';
+const LOG=MODULE+'/log/tombstone.log';
+const PIDFILE=MODULE+'/tombstone.pid';
+
+const LIST_META={
+  whitelist:{name:'白名单',desc:'永不冻结、压制、清理',color:'#3478f6',ico:'✓'},
+  nice19:{name:'仅压制 CPU',desc:'不冻结，只降低 CPU 优先级',color:'#ff9500',ico:'↓'},
+  freeze_whitelist:{name:'息屏推送',desc:'息屏时仍存活并可接收推送',color:'#34c759',ico:'✉'},
+  deathlist:{name:'黑名单',desc:'进入后台即清理',color:'#ff3b30',ico:'✕'},
+  wake_lock_packages:{name:'息屏后台限制',desc:'息屏时禁用其唤醒锁',color:'#af52de',ico:'⏻'},
+};
+
+const $=id=>document.getElementById(id);
+function html(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+const app={
+  mode:'user',          // 包搜索范围 user|all
+  cur:'whitelist',      // 当前名单
+  packages:[],
+  loaded:false,
+
+  // ---------- 数据 ----------
+  state:{lists:{},background_restrict:1,screen_off_pause:0,cached_min_adj:900,background_min_adj:700,log_level:'info',other:{}},
+
+  async exec(cmd){
+    if(typeof ksu==='undefined'||typeof ksu.exec!=='function') throw new Error('ksu.exec 不可用');
+    return new Promise((resolve,reject)=>{
+      const name='cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+      const done=()=>{delete window[name];};
+      window[name]=(code,out,err)=>{done(); code===0?resolve(out||''):reject(new Error(err||('exit '+code)));};
+      setTimeout(()=>{done();reject(new Error('执行超时'));},15000);
+      try{ ksu.exec(cmd,'{}',name); }catch(e){done();reject(e);}
+    });
+  },
+
+  toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);},
+
+  // ---------- 配置 ----------
+  parse(raw){
+    const s={lists:{},other:{}};
+    raw.split(/\r?\n/).forEach(line=>{
+      line=line.trim();
+      if(!line||line.startsWith('#'))return;
+      const i=line.indexOf('='); if(i<0)return;
+      const k=line.slice(0,i).trim(), v=line.slice(i+1).trim();
+      if(LIST_META[k]) s.lists[k]=v? v.split(',').map(x=>x.trim()).filter(Boolean):[];
+      else s[k]=v;
+    });
+    return s;
+  },
+  defaults(){
+    return {background_restrict:1,screen_off_pause:0,cached_min_adj:900,background_min_adj:700,log_level:'info'};
+  },
+  buildConf(){
+    const o=[];
+    ['whitelist','freeze_whitelist','nice19','deathlist','wake_lock_packages'].forEach(k=>{
+      o.push(k+'='+(this.state.lists[k]||[]).join(','));
+    });
+    const d=this.defaults();
+    o.push('cached_min_adj='+(this.state.cached_min_adj??d.cached_min_adj));
+    o.push('background_min_adj='+(this.state.background_min_adj??d.background_min_adj));
+    o.push('background_restrict='+(this.state.background_restrict?'1':'0'));
+    o.push('screen_off_pause='+(this.state.screen_off_pause?'1':'0'));
+    o.push('log_level='+(this.state.log_level||'info'));
+    Object.keys(this.state.other).forEach(k=>{
+      if(['whitelist','freeze_whitelist','nice19','deathlist','wake_lock_packages','cached_min_adj','background_min_adj','background_restrict','screen_off_pause','log_level'].indexOf(k)>=0)return;
+      o.push(k+'='+this.state.other[k]);
+    });
+    return o.join('\n')+'\n';
+  },
+  async saveConf(){
+    const content=this.buildConf();
+    const tmp='/data/adb/.oneui_tombstone.conf.tmp';
+    await this.exec("cat > '"+tmp+"' <<'EOF'\n"+content+"EOF\n&& mv -f '"+tmp+"' '"+CONF+"' && chmod 0644 '"+CONF+"'");
+  },
+  async loadConfig(){
+    let raw='';
+    try{ raw=await this.exec("cat '"+CONF+"' 2>/dev/null || true"); }catch(_){}
+    const s=this.parse(raw);
+    const d=this.defaults();
+    this.state.other={};
+    Object.keys(s).forEach(k=>{
+      if(LIST_META[k]) this.state.lists[k]=s.lists[k]||[];
+      else this.state.other[k]=s[k];
+    });
+    this.state.background_restrict= (s.background_restrict===undefined? d.background_restrict : String(s.background_restrict)==='1');
+    this.state.screen_off_pause= (s.screen_off_pause===undefined? d.screen_off_pause : String(s.screen_off_pause)==='1');
+    const clamp=v=>{const n=parseInt(v,10);return (Number.isFinite(n)&&n>=0)?String(n):null;};
+    this.state.cached_min_adj=clamp(s.cached_min_adj)||String(d.cached_min_adj);
+    this.state.background_min_adj=clamp(s.background_min_adj)||String(d.background_min_adj);
+    this.state.log_level=s.log_level||'info';
+    this.loaded=true;
+  },
+
+  async setToggle(key,on){
+    this.state[key]=on;
+    try{ await this.saveConf(); this.toast(on?'已开启':'已关闭'); }
+    catch(e){ this.toast('保存失败: '+e.message); }
+  },
+
+  // ---------- 渲染 ----------
+  nameMeta(k){return LIST_META[k]||{name:k,desc:'',color:'#8e8e93',ico:'•'};},
+  renderHome(){
+    const box=$('home-lists'); if(!box)return;
+    const keys=['whitelist','nice19','freeze_whitelist','deathlist','wake_lock_packages'];
+    box.innerHTML=keys.map(k=>{
+      const m=this.nameMeta(k), n=(this.state.lists[k]||[]).length;
+      return `<div class="row" onclick="app.openList('${k}')">
+        <div class="ico" style="background:${m.color}">${m.ico}</div>
+        <div class="mid"><div class="t">${m.name}</div><div class="d">${m.desc}</div></div>
+        <span class="count">${n} 个</span><span class="chev">›</span>
+      </div>`;
+    }).join('');
+    $('tgl-bg').checked=this.state.background_restrict;
+    $('tgl-pause').checked=this.state.screen_off_pause;
+  },
+  openList(k){
+    this.cur=k; const m=this.nameMeta(k);
+    $('list-title').textContent=m.name;
+    $('list-desc').textContent=m.desc;
+    $('view-home').classList.remove('active');
+    $('view-list').classList.add('active');
+    this.renderList();
+  },
+  showHome(){
+    $('view-list').classList.remove('active');
+    $('view-home').classList.add('active');
+    this.renderHome();
+  },
+  renderList(){
+    const box=$('list-items'), list=this.state.lists[this.cur]||[];
+    box.innerHTML=list.length? list.map(p=>`
+      <div class="app-item">
+        <span class="pkg">${html(p)}</span>
+        <button class="mini-btn del" onclick="app.removeFrom('${html(p)}')">−</button>
+      </div>`).join('') : '<div class="empty">暂无条目，上方搜索添加</div>';
+    this.renderSearchResult([]);
+    $('pkg-q').value='';
+  },
+  async search(){
+    const q=($('pkg-q').value||'').trim();
+    try{
+      this.toast('读取应用列表…');
+      await this.loadPackages(this.mode==='all');
+      const low=q.toLowerCase();
+      const list=(low? this.packages.filter(p=>p.toLowerCase().includes(low)) : this.packages).slice(0,300);
+      this.renderSearchResult(list);
+    }catch(e){ this.toast('读取失败: '+e.message); }
+  },
+  async loadPackages(all){
+    const cmd=all? 'pm list packages':'pm list packages -3';
+    const out=await this.exec(cmd+" && echo ZC_OK");
+    const arr=[];
+    out.split(/\r?\n/).forEach(l=>{ const m=/^package:([A-Za-z0-9._]+)$/.exec(l.trim()); if(m)arr.push(m[1]); });
+    this.packages=arr;
+  },
+  setFilter(m){this.mode=m; $('chip-user').classList.toggle('on',m==='user'); $('chip-all').classList.toggle('on',m==='all');},
+  renderSearchResult(arr){
+    const box=$('search-result');
+    if(!arr.length){ box.innerHTML='<div class="empty">输入关键字搜索</div>'; return; }
+    box.innerHTML=arr.map(p=>`
+      <div class="app-item">
+        <span class="pkg">${html(p)}</span>
+        <button class="mini-btn add" onclick="app.addTo('${html(p)}')">＋</button>
+      </div>`).join('');
+  },
+  async addTo(pkg){
+    const list=this.state.lists[this.cur]||[];
+    if(list.indexOf(pkg)>=0){this.toast('已在名单中');return;}
+    list.push(pkg);
+    try{ await this.saveConf(); this.toast('已添加 '+pkg); this.renderList(); }
+    catch(e){ list.pop(); this.toast('保存失败: '+e.message); }
+  },
+  async removeFrom(pkg){
+    const list=this.state.lists[this.cur]||[];
+    const i=list.indexOf(pkg); if(i<0)return;
+    list.splice(i,1);
+    try{ await this.saveConf(); this.toast('已移除 '+pkg); this.renderList(); }
+    catch(e){ this.toast('保存失败: '+e.message); }
+  },
+
+  // ---------- 状态 / 日志 / 重启 ----------
+  async refreshStatus(){
+    try{
+      const pid=(await this.exec("cat '"+PIDFILE+"' 2>/dev/null")).trim();
+      if(pid && await this.exec("[ -d '/proc/"+pid+"' ] && echo 1 || echo 0")==='1'){
+        $('status-text').textContent='运行中（PID '+pid+'）';
+        $('foot-dot').className='dot'; $('foot-text').textContent='静默运行中';
+      } else { throw new Error('no'); }
+    }catch(_){
+      $('status-text').textContent='未运行'; $('status-sub').textContent='请重启模块或重启设备';
+      $('foot-dot').className='dot off'; $('foot-text').textContent='已停止';
+    }
+  },
+  async loadLog(){
+    $('log-modal').classList.add('show');
+    try{ $('log-body').textContent=await this.exec("tail -n 200 '"+LOG+"' 2>/dev/null || echo '（暂无日志）'"); }
+    catch(e){ $('log-body').textContent='读取失败: '+e.message; }
+  },
+  closeLog(){$('log-modal').classList.remove('show');},
+  async restart(){
+    try{
+      this.toast('正在重启…');
+      await this.exec("P=$(cat '"+PIDFILE+"' 2>/dev/null); [ -n \"$P\" ] && kill -TERM \"$P\" 2>/dev/null; sleep 1; true");
+      this.toast('已请求重启，约 10 秒内恢复');
+      setTimeout(()=>this.refreshStatus(),6000);
+    }catch(e){ this.toast('重启失败: '+e.message); }
+  },
+
+  theme(){
+    const h=document.documentElement, cur=h.getAttribute('data-theme');
+    const next=cur==='dark'?'light':'dark';
+    h.setAttribute('data-theme',next); localStorage.setItem('tomb_theme',next);
+  },
+
+  async init(){
+    document.getElementById('theme-btn').onclick=()=>this.theme();
+    document.getElementById('refresh-btn').onclick=()=>{this.loadConfig().then(()=>{this.renderHome();this.refreshStatus();});};
+    const saved=localStorage.getItem('tomb_theme');
+    if(saved)document.documentElement.setAttribute('data-theme',saved);
+    this.setFilter('user');
+    try{ await this.loadConfig(); }catch(e){ this.state={lists:{},other:{}};this.state.background_restrict=1;this.state.screen_off_pause=0;}
+    this.renderHome();
+    this.refreshStatus();
+  }
+};
+
+window.app=app;
+document.addEventListener('DOMContentLoaded',()=>app.init());
+</script>
+</body>
+</html>

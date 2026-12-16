@@ -1,0 +1,6 @@
+id=oneui_tombstone
+name=墓碑 One UI 9.0 版
+version=1.0.0
+versionCode=1
+author=借鉴 ZenCore 重新实现
+description=三星 One UI 9.0（Android 17 / SDK 37）专用墓碑模块：冻结后台/缓存应用、放行白名单与息屏推送、强制后台清理、息屏限制唤醒锁，降低后台活动与耗电。内置 shell 引擎，可选原生 C 引擎（native/ 编译）。（WebUI 版）

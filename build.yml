@@ -1,0 +1,72 @@
+name: build-native
+
+# 云端交叉编译 oneui_tombstone 的原生引擎，并产出可直接刷入的模块 zip。
+#
+# 触发方式（二选一）：
+#   1) 手动：仓库 Actions 页 → 本工作流 → Run workflow
+#   2) 打 tag（v1.0.0 等）：自动构建并发布到 Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Android NDK
+        env:
+          NDK_VER: r27c
+        run: |
+          set -e
+          curl -fsSL -o ndk.zip "https://dl.google.com/android/repository/android-ndk-${NDK_VER}-linux.zip"
+          unzip -q ndk.zip
+          rm -f ndk.zip
+          echo "NDK_ROOT=$PWD/android-ndk-${NDK_VER}" >> "$GITHUB_ENV"
+
+      - name: 编译原生引擎（aarch64）
+        run: |
+          set -e
+          PBE="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          if [ -x "$PBE/aarch64-linux-android24-clang" ]; then
+            "$PBE/aarch64-linux-android24-clang" -O2 -s -Wall \
+              -o tombstone-native/tombstone tombstone-native/tombstone.c
+          else
+            # 兜底：直接用裸 clang + 显式 target/sysroot
+            "$PBE/clang" --target=aarch64-linux-android26 \
+              --sysroot="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/sysroot" \
+              -fuse-ld=lld -O2 -s -Wall \
+              -o tombstone-native/tombstone tombstone-native/tombstone.c
+          fi
+          file tombstone-native/tombstone
+
+      - name: 组装模块并打包
+        run: |
+          set -e
+          cp -f tombstone-native/tombstone oneui_tombstone/tombstone
+          cd oneui_tombstone
+          chmod 0755 service.sh engine.sh uninstall.sh customize.sh tombstone
+          chmod 0755 META-INF/com/google/android/update-binary
+          zip -r9 -q ../oneui_tombstone_v1.0.0.zip .
+          cd ..
+          ls -l oneui_tombstone_v1.0.0.zip
+
+      - name: 上传构件（Artifact）
+        uses: actions/upload-artifact@v4
+        with:
+          name: oneui_tombstone_v1.0.0
+          path: oneui_tombstone_v1.0.0.zip
+
+      - name: 发布到 Release（仅打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: oneui_tombstone_v1.0.0.zip
+          generate_release_notes: true
